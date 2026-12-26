@@ -4,9 +4,9 @@ use super::activation_policy::{ActivationPolicy, Immediate};
 use super::lockdown_transport::{
     connect_via_lockdown_transport, load_pair_record, require_pair_record, try_load_pair_record,
 };
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use super::tunnel_connect::connect_via_remote_pairing_target;
-#[cfg(all(feature = "tunnel", feature = "mdns"))]
+#[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
 use super::tunnel_connect::{
     connect_via_direct_rsd_target, discover_direct_rsd_targets, discover_remote_pairing_targets,
 };
@@ -17,7 +17,7 @@ use super::{
 use crate::discovery::DeviceInfo;
 use crate::error::CoreError;
 use crate::mux::MuxClient;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use std::time::Duration;
 
 const DEFAULT_REMOTE_PAIRING_PORT: u16 = 49152;
@@ -163,15 +163,15 @@ async fn connect_direct_usb_tunnel_inner<P: ActivationPolicy>(
         });
     }
 
-    #[cfg(not(all(feature = "tunnel", feature = "mdns")))]
+    #[cfg(not(all(feature = "tunnel-pairing", feature = "mdns")))]
     {
         let _ = (rsd_ip, owner, initial_rsd_bank);
         Err(CoreError::Unsupported(
-            "direct USB tunnel support requires ios-core features 'tunnel' and 'mdns'".into(),
+            "direct USB tunnel support requires ios-core features 'tunnel-pairing' and 'mdns'".into(),
         ))
     }
 
-    #[cfg(all(feature = "tunnel", feature = "mdns"))]
+    #[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
     {
         let targets = discover_direct_rsd_targets(udid, rsd_ip).await?;
         if targets.is_empty() {
@@ -270,15 +270,15 @@ async fn connect_remote_pairing_tunnel_inner<P: ActivationPolicy>(
         });
     }
 
-    #[cfg(not(all(feature = "tunnel", feature = "mdns")))]
+    #[cfg(not(all(feature = "tunnel-pairing", feature = "mdns")))]
     {
         let _ = (host, owner, initial_rsd_bank);
         Err(CoreError::Unsupported(
-            "remote pairing tunnel support requires ios-core features 'tunnel' and 'mdns'".into(),
+            "remote pairing tunnel support requires ios-core features 'tunnel-pairing' and 'mdns'".into(),
         ))
     }
 
-    #[cfg(all(feature = "tunnel", feature = "mdns"))]
+    #[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
     {
         let targets = discover_remote_pairing_targets(udid, host).await?;
         if targets.is_empty() {
@@ -387,15 +387,15 @@ pub async fn connect_remote_pairing_host(
         });
     }
 
-    #[cfg(not(feature = "tunnel"))]
+    #[cfg(not(feature = "tunnel-pairing"))]
     {
         let _ = (port, info, pair_record);
         Err(CoreError::Unsupported(
-            "remote pairing host connection requires ios-core feature 'tunnel'".into(),
+            "remote pairing host connection requires ios-core feature 'tunnel-pairing'".into(),
         ))
     }
 
-    #[cfg(feature = "tunnel")]
+    #[cfg(feature = "tunnel-pairing")]
     {
         let device = tokio::time::timeout(
             Duration::from_secs(30),

@@ -79,7 +79,15 @@ coredevice-base = ["tunnel-userspace", "mdns"]
 coredevice-files = ["coredevice-base", "fileservice"]
 coredevice-info = ["coredevice-base", "deviceinfo"]
 mdns = ["dep:mdns-sd", "dep:hmac", "dep:siphasher"]
-tunnel = ["dep:openssl", "dep:tokio-openssl"]
+# The CoreDevice lockdown/CoreDeviceProxy tunnel uses rustls. The direct-RSD /
+# remote-pairing TLS-PSK transport is the only tunnel path that needs OpenSSL,
+# so keep it behind this opt-in feature.
+tunnel = []
+tunnel-pairing = [
+    "tunnel",
+    "dep:openssl",
+    "dep:tokio-openssl",
+]
 # The private packet/IP engine is available to both selected final backends.
 # Enabling it alone does not enable the public userspace selection.
 tunnel-private-ip = ["tunnel", "dep:smoltcp", "dep:socket2", "dep:windows-sys"]
@@ -148,6 +156,7 @@ full = [
     "ostrace",
     "supervised-pair",
     "tunnel-kernel",
+    "tunnel-pairing",
     "backup2-manifest",
 ]
 backup2-manifest = [

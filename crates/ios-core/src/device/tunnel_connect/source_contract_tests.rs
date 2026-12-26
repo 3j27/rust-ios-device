@@ -1,10 +1,12 @@
 //! Owned native causes, without pairing or real credential-directory access.
 
+#[cfg(feature = "tunnel-pairing")]
 use super::protocol::{extract_remote_pairing_stream_encrypted, extract_remote_pairing_tlv};
 
 use std::error::Error;
 
 #[test]
+#[cfg(feature = "tunnel-pairing")]
 fn native_public_key_length_failure_stays_protocol_and_exact_length_succeeds() {
     for phase in [
         "decode direct pairing public key",
@@ -30,6 +32,7 @@ fn native_public_key_length_failure_stays_protocol_and_exact_length_succeeds() {
 }
 
 #[test]
+#[cfg(feature = "tunnel-pairing")]
 fn remote_base64_decode_retains_native_cause_and_protocol_category() {
     let tlv = serde_json::json!({
         "message": { "plain": { "_0": { "event": { "_0": {
@@ -138,6 +141,7 @@ fn actual_local_credential_loaders_keep_input_sources_and_key_mismatch_protocol(
 }
 
 #[tokio::test]
+#[cfg(feature = "tunnel-pairing")]
 async fn actual_remote_listener_keeps_base64_or_aead_fault_and_valid_success() {
     use super::{
         pairing::RemotePairingControlChannel,

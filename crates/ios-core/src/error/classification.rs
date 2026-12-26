@@ -219,10 +219,13 @@ fn direct_class(error: &(dyn Error + 'static)) -> Option<ErrorClass> {
     }
     #[cfg(feature = "tunnel")]
     {
-        use crate::psk_tls::PskTlsError as Kind;
-        typed_class!(error, Kind, {Kind::PskCipherUnsupported(_) => ErrorClass::Unsupported});
         use crate::lockdown::pairing::PairingError as Pairing;
         typed_class!(error, Pairing, {Pairing::Protocol(_) => ErrorClass::Protocol});
+    }
+    #[cfg(feature = "tunnel-pairing")]
+    {
+        use crate::psk_tls::PskTlsError as Kind;
+        typed_class!(error, Kind, {Kind::PskCipherUnsupported(_) => ErrorClass::Unsupported});
     }
     use crate::proto::nskeyedarchiver::ArchiveError as Archive;
     if let Some(archive) = error.downcast_ref::<Archive>() {

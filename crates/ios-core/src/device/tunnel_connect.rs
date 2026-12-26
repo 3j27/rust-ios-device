@@ -1,24 +1,24 @@
 //! Direct-RSD and RemotePairing discovery and authenticated strategies.
 
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use super::activation_policy::ActivationPolicy;
 #[cfg(feature = "mdns")]
 use super::discovery_match::ordered_lockdown_addresses;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use super::tunnel_activation::TunnelConnection;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use super::{ConnectOptions, LockdownTransport};
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use crate::discovery::DeviceInfo;
 #[cfg(feature = "mdns")]
 use crate::discovery::{browse_remotepairing, BonjourService, MdnsDevice};
-#[cfg(feature = "tunnel")]
+#[cfg(any(feature = "tunnel-pairing", all(feature = "tunnel", feature = "mdns")))]
 use crate::error::CoreError;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use crate::lockdown::pair_record::PairRecord;
-#[cfg(feature = "mdns")]
+#[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
 use crate::xpc::rsd::initial_handshake_with_bank as rsd_handshake;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use std::sync::Arc;
 #[cfg(feature = "mdns")]
 use std::time::{Duration, Instant};
@@ -38,13 +38,13 @@ const REMOTE_PAIRING_DISCOVERY_TIMEOUT: Duration = Duration::from_secs(3);
 
 #[cfg(feature = "tunnel")]
 mod credentials;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 mod pairing;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 mod protocol;
-#[cfg(all(feature = "tunnel", feature = "mdns"))]
+#[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
 use pairing::establish_direct_tunnel_stream;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 use pairing::establish_remote_pairing_tunnel_stream;
 
 #[cfg(test)]
@@ -210,7 +210,7 @@ pub(super) async fn observe_alt_irk_matches(
     Ok(indices)
 }
 
-#[cfg(all(feature = "tunnel", feature = "mdns"))]
+#[cfg(all(feature = "tunnel-pairing", feature = "mdns"))]
 pub(super) async fn connect_via_direct_rsd_target<P: ActivationPolicy>(
     info: DeviceInfo,
     pair_record: Option<Arc<PairRecord>>,
@@ -253,7 +253,7 @@ pub(super) async fn connect_via_direct_rsd_target<P: ActivationPolicy>(
         .await
 }
 
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub(super) async fn connect_via_remote_pairing_target<P: ActivationPolicy>(
     mut info: DeviceInfo,
     pair_record: Option<Arc<PairRecord>>,
@@ -295,6 +295,7 @@ mod tests {
     use super::super::lockdown_transport::ProxyStream;
     use super::super::tunnel_activation::TunnelTransport;
     use super::credentials::*;
+    #[cfg(feature = "tunnel-pairing")]
     use super::pairing::{GuardedTunnelStream, RemotePairingControlChannel};
     #[cfg(feature = "mdns")]
     use super::*;
@@ -324,7 +325,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(feature = "tunnel")]
+    #[cfg(feature = "tunnel-pairing")]
     fn tunnel_transport_accepts_each_connection_strategy() {
         fn assert_transport<T: TunnelTransport>() {}
 

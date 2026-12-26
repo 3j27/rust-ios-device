@@ -41,14 +41,14 @@ pub use session::{
 };
 #[cfg(feature = "supervised-pair")]
 pub use supervised_pair::{pair_supervised, save_pair_record, FullPairRecord};
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 pub use wireless_pair::pair_classic;
 pub use wireless_pair::{
     build_classic_pair_request, build_cu_encrypted_request, build_cu_pairing_create_request,
     build_pair_cu_payload, derive_cu_direction_key, save_lockdown_pair_record,
     PairedLockdownRecord,
 };
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub use wireless_pair::{pair_cu, pair_cu_with_pin_provider};
 
 /// Service info returned by StartService.

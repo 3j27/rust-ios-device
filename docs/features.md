@@ -34,6 +34,8 @@ Most service modules are available as one feature per module, including `afc`, `
 
 `afc` supports standard directory/file operations (`ls`, `pull`, `push`, `stat`, `mkdir`, `mv`, `rm --recursive`, `tree`, `device-info`) as well as extended AFC opcodes exposed on `ios file`: `connection-info` (`GetConnectionInfo`), `hash [--offset] [--length]` (`GetFileHash` / `GetFileHashWithRange`), `pread` (`FileRefReadWithOffset`), `pwrite` (`FileRefWriteWithOffset`), `truncate [--by-fd]` (`TruncateFile` / `FileRefSetFileSize`), `set-time` (`SetFileTime`), and `dir-size` (`GetSizeOfPathContents`). `fileservice` implements the iOS 17+ CoreDevice `com.apple.coredevice.fileservice.control` and `.data` XPC services (`ls`, `mkdir`, `push`, `pull`, `mv`, `rm --recursive`), exposed in the CLI via `ios file --coredevice` (also referred to as `ios fileservice` workflows).
 
+`tunnel` provides the CoreDevice lockdown/CoreDeviceProxy tunnel using rustls. The direct-RSD and remote-pairing TLS-PSK strategies (and the pairing helpers that depend on OpenSSL) are gated behind the opt-in `tunnel-pairing` feature, which enables `tunnel` plus `openssl`/`tokio-openssl`. Consumers that only need the lockdown tunnel can enable `tunnel`/`tunnel-userspace` without an OpenSSL dependency.
+
 The `crashreport` feature selects the classic go-ios mover `ping` handshake or
 the iOS 17+ RSD crash-report shims with their `ping\0` handshake. It provides
 bounded AFC list/read/delete, `.ips` and legacy `.crash` structured parsing,

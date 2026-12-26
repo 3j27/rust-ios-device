@@ -78,7 +78,7 @@ pub(crate) mod pairing_transport;
 /// Explicit policies for ordinary plist JSON results.
 pub mod plist_json;
 pub(crate) mod proto;
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub(crate) mod psk_tls;
 /// Diagnostic display policy for sensitive identifiers.
 pub mod redaction;
@@ -131,7 +131,7 @@ pub use discovery::{
 pub use discovery::{DeviceEvent, DeviceInfo};
 pub use error::{classify_error, CoreError, ErrorClass, OperationCancelled};
 pub use flate2;
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 pub use lockdown::pair_classic;
 pub use lockdown::{
     build_classic_pair_request, build_cu_encrypted_request, build_cu_pairing_create_request,
@@ -148,7 +148,7 @@ pub use lockdown::{
     StartServiceResponse, StartSessionRequest, StartSessionResponse, StopSessionRequest,
     ValueOperationResponse, CORE_DEVICE_PROXY, LOCKDOWN_PORT,
 };
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub use lockdown::{pair_cu, pair_cu_with_pin_provider};
 #[cfg(feature = "supervised-pair")]
 pub use lockdown::{pair_supervised, save_pair_record, FullPairRecord};

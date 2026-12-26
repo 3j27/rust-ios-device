@@ -29,7 +29,7 @@ pub(super) fn pairing(
     with_kind(kind, phase, source)
 }
 
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub(super) fn psk(phase: &'static str, source: crate::psk_tls::PskTlsError) -> CoreError {
     let kind = match &source {
         crate::psk_tls::PskTlsError::Io(error) => error.kind(),
@@ -51,10 +51,9 @@ mod tests {
         io
     }
 
-    #[cfg(feature = "tunnel")]
     #[test]
     fn pairing_and_psk_adapters_retain_native_kinds_and_typed_unknown_or_unsupported() {
-        use crate::{lockdown::pairing::PairingError, psk_tls::PskTlsError};
+        use crate::lockdown::pairing::PairingError;
         for (kind, class) in [
             (io::ErrorKind::TimedOut, ErrorClass::Timeout),
             (io::ErrorKind::BrokenPipe, ErrorClass::Disconnected),
@@ -73,14 +72,6 @@ mod tests {
             let io = outer(&error);
             assert_eq!(io.kind(), kind);
             assert!(io.source().unwrap().is::<PairingError>());
-            let error = psk(
-                "connect owned listener",
-                PskTlsError::Io(io::Error::new(kind, "owned-private")),
-            );
-            assert_eq!(error.class(), class);
-            let io = outer(&error);
-            assert_eq!(io.kind(), kind);
-            assert!(io.source().unwrap().is::<PskTlsError>());
         }
         for (source, class) in [
             (
@@ -96,6 +87,12 @@ mod tests {
             assert_eq!(error.class(), class);
             assert!(outer(&error).source().unwrap().is::<PairingError>());
         }
+    }
+
+    #[cfg(feature = "tunnel-pairing")]
+    #[test]
+    fn psk_adapter_classifies_unsupported_and_unknown_sources() {
+        use crate::psk_tls::PskTlsError;
         let error = psk(
             "connect owned listener",
             PskTlsError::Openssl(openssl::error::ErrorStack::get()),
@@ -121,7 +118,7 @@ mod tests {
             .is::<openssl::error::ErrorStack>());
     }
 
-    #[cfg(feature = "tunnel")]
+    #[cfg(feature = "tunnel-pairing")]
     #[tokio::test]
     async fn actual_psk_refusal_and_closed_stream_keep_dial_or_handshake_causes() {
         let socket = tokio::net::TcpSocket::new_v4().unwrap();

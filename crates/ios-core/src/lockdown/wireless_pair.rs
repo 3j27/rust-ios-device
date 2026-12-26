@@ -15,7 +15,7 @@ use sha2::Sha512;
 use tokio::io::{AsyncRead, AsyncWrite};
 use zeroize::Zeroizing;
 
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 use crate::lockdown::protocol::GetValueRequest;
 #[cfg(any(feature = "tunnel", feature = "supervised-pair", test))]
 use crate::lockdown::protocol::{recv_lockdown, send_lockdown};
@@ -285,7 +285,7 @@ fn describe_pairing_tlv_error(code: Option<u8>) -> &'static str {
     }
 }
 
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 mod cert_gen {
     use openssl::asn1::Asn1Time;
     use openssl::bn::BigNum;
@@ -481,7 +481,7 @@ mod cert_gen {
     }
 }
 
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 async fn query_unpaired_value<S>(
     stream: &mut S,
     key: &str,
@@ -514,7 +514,7 @@ where
 /// Perform classic USB lockdown `Pair` on a raw (non-TLS) usbmux lockdown stream.
 ///
 /// The caller must ensure `stream` is connected over USB, not network lockdown.
-#[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+#[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
 pub async fn pair_classic<S>(
     stream: &mut S,
     system_buid: &str,
@@ -601,7 +601,7 @@ where
 }
 
 /// Perform wireless PIN lockdown pairing (`CUPairingCreate` + `GetValueCU` + `PairCU`).
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub async fn pair_cu<S>(
     stream: &mut S,
     system_buid: &str,
@@ -616,7 +616,7 @@ where
 
 /// Perform wireless PIN lockdown pairing (`CUPairingCreate` + `GetValueCU` + `PairCU`),
 /// invoking `pin_provider` only after M1 succeeds and the device displays its PIN.
-#[cfg(feature = "tunnel")]
+#[cfg(feature = "tunnel-pairing")]
 pub async fn pair_cu_with_pin_provider<S, F>(
     stream: &mut S,
     system_buid: &str,

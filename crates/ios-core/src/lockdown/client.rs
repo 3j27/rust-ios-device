@@ -223,7 +223,7 @@ impl LockdownClient {
     }
 
     /// Perform classic USB `Pair` on a raw (non-TLS) lockdown stream.
-    #[cfg(any(feature = "tunnel", feature = "supervised-pair"))]
+    #[cfg(any(feature = "tunnel-pairing", feature = "supervised-pair"))]
     pub async fn pair_classic<S>(
         stream: &mut S,
         system_buid: &str,
@@ -236,7 +236,7 @@ impl LockdownClient {
     }
 
     /// Perform wireless PIN `PairCU` on a raw (non-TLS) lockdown stream.
-    #[cfg(feature = "tunnel")]
+    #[cfg(feature = "tunnel-pairing")]
     pub async fn pair_cu<S>(
         stream: &mut S,
         system_buid: &str,
