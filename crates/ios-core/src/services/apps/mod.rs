@@ -3,6 +3,7 @@
 #[cfg(feature = "tunnel")]
 pub mod appservice;
 pub mod installation;
+#[cfg(feature = "apps-install")]
 pub mod zipconduit;
 
 #[cfg(feature = "tunnel")]
@@ -11,6 +12,7 @@ pub use appservice::{
     RunningAppProcess,
 };
 pub use installation::{AppInfo, BrowseLimits, InstallationProxy};
+#[cfg(feature = "apps-install")]
 pub use zipconduit::{
     install_ipa, install_ipa_owned_with_timeout, install_ipa_with_checked_progress,
     CheckedProgressCallback, ZipConduitError,

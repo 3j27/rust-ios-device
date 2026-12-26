@@ -15,7 +15,7 @@ categories.workspace = true
 default = []
 classic = [
     "afc",
-    "apps",
+    "apps-install",
     "crashreport",
     "diagnostics",
     "file_relay",
@@ -90,7 +90,10 @@ test-tunnel = ["tunnel-userspace"]
 supervised-pair = ["dep:openssl"]
 afc = []
 arbitration = []
-apps = ["dep:crc32fast", "dep:zip"]
+apps = []
+# IPA streaming/install (zipconduit) is split out so enabling the
+# appservice/InstallationProxy API via `apps` does not pull zip/crc32fast.
+apps-install = ["apps", "dep:crc32fast", "dep:zip"]
 companion = []
 notificationproxy = []
 crashreport = ["afc"]

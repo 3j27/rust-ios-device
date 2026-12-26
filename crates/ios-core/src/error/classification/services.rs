@@ -90,6 +90,7 @@ pub(super) fn class(error: &(dyn Error + 'static)) -> Option<ErrorClass> {
         protocol_class!(error, crate::apps::installation::IpError, {
             Kind::Install(_) => ErrorClass::ServiceFailure
         });
+        #[cfg(feature = "apps-install")]
         protocol_class!(error, crate::apps::zipconduit::ZipConduitError, {
             Kind::Zip(_) => ErrorClass::InvalidInput,
             Kind::Install(_) => ErrorClass::ServiceFailure
